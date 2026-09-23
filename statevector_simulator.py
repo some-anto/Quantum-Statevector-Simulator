@@ -27,19 +27,59 @@ class StatevectorSimulator:
                 complex NumPy array of size 2**n.
         """
         self.num_qubits = num_qubits
-        self.state = None  # initialize to |0...0>
+        self.state = np.zeros(2**num_qubits, dtype=complex)  
+        self.state[0] = 1   # initialize to |0...0>     Using Big-Endian
 
     def x(self, qubit: int) -> None:
         """Apply the Pauli-X (NOT) gate to the given qubit."""
-        raise NotImplementedError
+
+        x_gate = np.array([[0, 1], [1, 0]])
+        if qubit:
+            U = np.eye(2, dtype=complex) 
+        else:
+            U = x_gate
+
+        for i in range(1, self.num_qubits):
+            if i == qubit:
+                U = np.kron(U, x_gate)
+            else:
+                U = np.kron(U, np.eye(2, dtype=complex))
+
+        self.state = U @ self.state
 
     def h(self, qubit: int) -> None:
         """Apply the Hadamard gate to the given qubit."""
-        raise NotImplementedError
+
+        h_gate = np.array([[1, 1], [1, -1]]) / np.sqrt(2)
+        if qubit:
+            U = np.eye(2, dtype=complex) 
+        else:
+            U = h_gate
+        
+        for i in range(1, self.num_qubits):
+            if i == qubit:
+                U = np.kron(U, h_gate)
+            else:
+                U = np.kron(U, np.eye(2, dtype=complex))
+
+        self.state = U @ self.state
 
     def z(self, qubit: int) -> None:
         """Apply the Pauli-Z gate to the given qubit."""
-        raise NotImplementedError
+
+        z_gate = np.array([[1, 0], [0, -1]])
+        if qubit:
+            U = np.eye(2, dtype=complex) 
+        else:
+            U = z_gate
+        
+        for i in range(1, self.num_qubits):
+            if i == qubit:
+                U = np.kron(U, z_gate)
+            else:
+                U = np.kron(U, np.eye(2, dtype=complex))
+        
+        self.state = U @ self.state
 
     def cnot(self, control: int, target: int) -> None:
         """Apply a CNOT gate with the given control and target qubits."""
@@ -60,7 +100,7 @@ class StatevectorSimulator:
 
     def get_statevector(self) -> np.ndarray:
         """Return the current statevector as a NumPy array."""
-        raise NotImplementedError
+        return self.state
 
     def get_probabilities(self) -> np.ndarray:
         """Return the current probabilities as a Numpy array"""
@@ -85,11 +125,16 @@ class StatevectorSimulator:
 if __name__ == "__main__":
     # Run 2-qubit Grover search marking the state |11> (index 3).
     simulator = StatevectorSimulator(2)
-    marked_state = 3
+    '''marked_state = 3
     simulator.grover_2qubit(marked_state)
     final_state = simulator.get_statevector()
     probabilities = simulator.get_probabilities()
 
     print("Final statevector:", final_state)
     print("Probabilities:", probabilities)
-    print("Measured state:", np.argmax(probabilities))
+    print("Measured state:", np.argmax(probabilities))'''
+
+    simulator.h(0)
+    simulator.h(1)
+    #simulator.z(0)
+    print(simulator.get_statevector())
