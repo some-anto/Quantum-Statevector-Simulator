@@ -108,7 +108,7 @@ class StatevectorSimulator:
 
         for i in range(1, self.num_qubits):
             if i == control:
-                m1 = np.kron(m1, p0)
+                m1 = np.kron(m1, p1)
             elif i == target:
                 m1 = np.kron(m1, x_gate)
             else:
@@ -120,7 +120,39 @@ class StatevectorSimulator:
 
     def cz(self, control: int, target: int) -> None:
         """Apply a controlled-Z gate with the given control and target qubits."""
-        raise NotImplementedError
+
+        z_gate = np.array([[1, 0], [0, -1]])
+        p0 = np.array([[1, 0], [0,0]]) 
+        p1 = np.array([[0, 0], [0,1]]) 
+        
+        if control != 0:
+            m0 = np.eye(2, dtype=complex) 
+        else:
+            m0 = p0
+        
+        for i in range(1, self.num_qubits):
+            if i == control:
+                m0 = np.kron(m0, p0)
+            else:
+                m0 = np.kron(m0, np.eye(2, dtype=complex))
+        
+        if control == 0:
+            m1 = p1
+        elif target == 0:
+            m1 = z_gate
+        else:
+            m1 = np.eye(2, dtype=complex)
+        
+        for i in range(1, self.num_qubits):
+            if i == control:
+                m1 = np.kron(m1, p1)
+            elif i == target:
+                m1 = np.kron(m1, z_gate)
+            else:
+                m1 = np.kron(m1, np.eye(2, dtype=complex))
+        
+        U = m0 + m1
+        self.state = U @ self.state
 
     def half_entropy(self) -> float:
         """
@@ -137,7 +169,7 @@ class StatevectorSimulator:
 
     def get_probabilities(self) -> np.ndarray:
         """Return the current probabilities as a Numpy array"""
-        return self.state**2
+        return np.abs(self.state)**2
 
     def reset(self) -> None:
         """Reset the simulator back to the |0...0> state."""
@@ -153,8 +185,39 @@ class StatevectorSimulator:
         Args:
             marked_state: Index (0 to 3) of the state the oracle marks.
         """
-        raise NotImplementedError
 
+        # Equal Superposition
+        self.h(0)
+        self.h(1)
+
+        # Oracle  
+        if marked_state == 0:
+            self.x(0)
+            self.x(1)
+            self.cz(0,1)
+            self.x(0)
+            self.x(1)
+        elif marked_state == 1:
+            self.x(0)
+            self.cz(0,1)
+            self.x(0)
+        elif marked_state == 2:
+            self.x(1)
+            self.cz(0,1)
+            self.x(1)
+        else:
+            self.cz(0,1)
+
+        # Diffusion
+        self.h(0)
+        self.h(1)
+        self.x(0)
+        self.x(1)
+        self.cz(0,1)
+        self.x(0)
+        self.x(1)
+        self.h(0)
+        self.h(1)
 
 if __name__ == "__main__":
     # Run 2-qubit Grover search marking the state |11> (index 3).
@@ -168,7 +231,5 @@ if __name__ == "__main__":
     print("Probabilities:", probabilities)
     print("Measured state:", np.argmax(probabilities))'''
 
-    simulator.x(0)
-    simulator.cnot(0, 1)
-    simulator.cnot(0, 1)
+    simulator.grover_2qubit(3)
     print(simulator.get_probabilities())
