@@ -83,7 +83,10 @@ class StatevectorSimulator:
 
     def cnot(self, control: int, target: int) -> None:
         """Apply a CNOT gate with the given control and target qubits."""
-        raise NotImplementedError
+
+        '''cval = target & (1 << self.num_qubits - control - 1)
+        if cval:
+            self.x(target)'''
 
     def cz(self, control: int, target: int) -> None:
         """Apply a controlled-Z gate with the given control and target qubits."""
@@ -104,11 +107,12 @@ class StatevectorSimulator:
 
     def get_probabilities(self) -> np.ndarray:
         """Return the current probabilities as a Numpy array"""
-        raise NotImplementedError
+        return self.state**2
 
     def reset(self) -> None:
         """Reset the simulator back to the |0...0> state."""
-        raise NotImplementedError
+        self.state = np.zeros(2**self.num_qubits, dtype=complex)  
+        self.state[0] = 1   # initialize to |0...0>
 
     def grover_2qubit(self, marked_state: int) -> None:
         """
@@ -136,5 +140,4 @@ if __name__ == "__main__":
 
     simulator.h(0)
     simulator.h(1)
-    #simulator.z(0)
-    print(simulator.get_statevector())
+    print(simulator.get_probabilities())
