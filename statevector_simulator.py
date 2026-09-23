@@ -161,7 +161,19 @@ class StatevectorSimulator:
         Returns:
             The half-cut entanglement entropy in bits.
         """
-        raise NotImplementedError
+        k = np.int64(np.floor(self.num_qubits/2))
+        state_matrix = self.state.reshape(2**k, 2**(self.num_qubits - k))
+
+        rho = np.dot(state_matrix, state_matrix.conj().T)
+        eigenvalues = np.linalg.eigh(rho)[0]
+
+        sum = 0
+        for value in eigenvalues:
+            if value:
+                sum -= value * np.log2(value)
+
+        return sum
+
 
     def get_statevector(self) -> np.ndarray:
         """Return the current statevector as a NumPy array."""
@@ -222,14 +234,11 @@ class StatevectorSimulator:
 if __name__ == "__main__":
     # Run 2-qubit Grover search marking the state |11> (index 3).
     simulator = StatevectorSimulator(2)
-    '''marked_state = 3
+    marked_state = 3
     simulator.grover_2qubit(marked_state)
     final_state = simulator.get_statevector()
     probabilities = simulator.get_probabilities()
 
     print("Final statevector:", final_state)
     print("Probabilities:", probabilities)
-    print("Measured state:", np.argmax(probabilities))'''
-
-    simulator.grover_2qubit(3)
-    print(simulator.get_probabilities())
+    print("Measured state:", np.argmax(probabilities))
