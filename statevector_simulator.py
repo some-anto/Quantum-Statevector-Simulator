@@ -84,9 +84,39 @@ class StatevectorSimulator:
     def cnot(self, control: int, target: int) -> None:
         """Apply a CNOT gate with the given control and target qubits."""
 
-        '''cval = target & (1 << self.num_qubits - control - 1)
-        if cval:
-            self.x(target)'''
+        x_gate = np.array([[0, 1], [1, 0]])
+        p0 = np.array([[1, 0], [0,0]]) 
+        p1 = np.array([[0, 0], [0,1]]) 
+
+        if control != 0:
+            m0 = np.eye(2, dtype=complex) 
+        else:
+            m0 = p0
+        
+        for i in range(1, self.num_qubits):
+            if i == control:
+                m0 = np.kron(m0, p0)
+            else:
+                m0 = np.kron(m0, np.eye(2, dtype=complex))
+
+        if control == 0:
+            m1 = p1
+        elif target == 0:
+            m1 = x_gate
+        else:
+            m1 = np.eye(2, dtype=complex)
+
+        for i in range(1, self.num_qubits):
+            if i == control:
+                m1 = np.kron(m1, p0)
+            elif i == target:
+                m1 = np.kron(m1, x_gate)
+            else:
+                m1 = np.kron(m1, np.eye(2, dtype=complex))
+
+        U = m0 + m1
+        self.state = U @ self.state
+        
 
     def cz(self, control: int, target: int) -> None:
         """Apply a controlled-Z gate with the given control and target qubits."""
@@ -138,6 +168,7 @@ if __name__ == "__main__":
     print("Probabilities:", probabilities)
     print("Measured state:", np.argmax(probabilities))'''
 
-    simulator.h(0)
-    simulator.h(1)
+    simulator.x(0)
+    simulator.cnot(0, 1)
+    simulator.cnot(0, 1)
     print(simulator.get_probabilities())
