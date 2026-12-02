@@ -1,4 +1,11 @@
-# QET Core Selection - Problem Statement 1: Statevector Simulator
+# Statevector Simulator
+
+This was built during selections for a Quantum Computing Club
+
+Specified below is the problem statement that was given
+
+
+
 
 ## Task
 
@@ -27,48 +34,8 @@ executes a **2-qubit Grover search** for a marked state. The oracle and the diff
 - Your simulator must work for **arbitrary $n$**.
 - The statevector must remain normalized after every gate.
 
-## Setting Up
 
-### Repository
 
-1. Clone this repository:
-
-   ```bash
-   git clone <repo-url>
-   ```
-
-2. Create a **private** repository of your own named `QET_{RollNo}_PROBLEM_{1/2}` depending on which problem statement you picked. For example, `QET_EP24BTECH11026_PROBLEM_1`.
-   - [Creating a new repository (GitHub Docs)](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository)
-   - [Setting repository visibility to private (GitHub Docs)](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility)
-
-3. Share access to your private repository with one of the heads:
-   - [Inviting collaborators to a personal repository (GitHub Docs)](https://docs.github.com/en/account-and-profile/how-tos/setting-up-and-managing-your-personal-account-on-github/managing-access-to-your-personal-repositories/inviting-collaborators-to-a-personal-repository)
-
-### Commit Guidelines
-
-- Commit early and often; your commit history is part of the evaluation.
-- Write clear, descriptive commit messages (what changed and why).
-- [How to write a good commit message](https://cbea.ms/git-commit/)
-- [GitHub Git cheatsheet](https://training.github.com/downloads/github-git-cheat-sheet/)
-
-### Environment
-
-We require you to use **uv** for environment and dependency management. This repository already contains a `uv.lock`, so setup is:
-
-1. Install uv: [uv installation](https://docs.astral.sh/uv/getting-started/installation/)
-2. Create the environment and install dependencies:
-
-   ```bash
-   uv sync
-   ```
-
-3. Activate the virtual environment:
-
-   ```bash
-   source .venv/bin/activate
-   ```
-
-- [NumPy quickstart tutorial](https://numpy.org/doc/stable/user/quickstart.html)
 
 ## Learning Resources
 
@@ -95,6 +62,3 @@ Terms with $\lambda_\alpha = 0$ contribute 0.
 - [Nielsen & Chuang, Ch. 2.5 (Schmidt decomposition) and Ch. 11 (entropy)](https://www.cambridge.org/highereducation/books/quantum-computation-and-quantum-information/01E10196D0A682A6AEFFEA52D53BE9AE)
 - [Entanglement entropy (Wikipedia)](https://en.wikipedia.org/wiki/Entropy_of_entanglement)
 
-## Submission
-
-Push your completed solution to your private `QET_{RollNo}_PROBLEM_{1/2}` repository and make sure the head you were assigned has collaborator access before the deadline.
